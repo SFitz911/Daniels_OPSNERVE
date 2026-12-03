@@ -1,0 +1,130 @@
+%% system-overview-v1.mmd
+%% OpsNerve landing stack. Static client, Express and Vercel API routes, local lead store, optional SMTP, Docker and Vercel builds, and a dev auto-commit watcher.
+%% House palette from charts/README.md: dark fill, vivid stroke. Arrow color is the origin layer.
+%% flowchart TB, layer subgraphs, legend chips on a muted gray panel.
+%% linkStyle index N is edge N in the order below.
+
+flowchart TB
+  subgraph VIS["1 · Visitors and outside services"]
+    VISITOR["Visitor<br/>web browser"]
+    GFONTS["Google Fonts<br/>Space Grotesk · Chivo Mono"]
+  end
+
+  subgraph CLIENT["2 · Static client"]
+    PAGES["Pages<br/>index · signup · devops · ai-cloud · about"]
+    APPJS["app.js<br/>pulse fetch · interest form post"]
+    CSS["styles.css"]
+  end
+
+  subgraph RUN["3 · Runtime · Vercel and Express"]
+    VERCEL["Vercel routes<br/>/api to functions · rest to client"]
+    EXPRESS["server.js<br/>Express · port 4000<br/>CORS · JSON · static client"]
+    PULSE["GET /api/pulse<br/>rotating statements"]
+    INTEREST["POST /api/interest<br/>needs email · saves lead"]
+    HEALTH["GET /api/health<br/>heartbeat"]
+    VFN_INT["api/interest.js<br/>Vercel function · email only"]
+    VFN_HEALTH["api/health.js<br/>Vercel function · heartbeat"]
+  end
+
+  subgraph DATA["4 · Data and mail"]
+    LEADS["server/data/leads.json<br/>local JSON store"]
+    SMTP["SMTP server<br/>optional · from env vars"]
+    NOTIFY["Notify inbox<br/>NOTIFY_EMAIL env var"]
+  end
+
+  subgraph DELIVER["5 · Build and deploy"]
+    VERCELJSON["vercel.json<br/>@vercel/node and @vercel/static"]
+    DOCKERFILE["Dockerfile<br/>node 18 alpine · port 4000"]
+    GITREPO["GitHub repo<br/>origin main"]
+    GHA["GitHub Actions<br/>docker-publish on push to main"]
+    GHCR["ghcr.io image<br/>opsnerve latest and sha tags"]
+  end
+
+  subgraph DEV["6 · Dev tooling"]
+    DEVCMD["npm run dev<br/>nodemon · browser-sync · watcher"]
+    WATCH["watcher.js<br/>chokidar · auto commit and push"]
+  end
+
+  subgraph LEGEND["Legend · node and arrow colors"]
+    direction LR
+    C_ORANGE["Orange · visitors and outside"]
+    C_TEAL["Teal · static client"]
+    C_GREEN["Green · runtime"]
+    C_BLUE["Blue · data store"]
+    C_AMBER["Amber · mail"]
+    C_PURPLE["Purple · build and deploy"]
+    C_YELLOW["Yellow · dev tooling"]
+  end
+
+  VISITOR -->|production| VERCEL
+  VISITOR -.->|local run| EXPRESS
+  PAGES -->|loads script| APPJS
+  PAGES -->|links styles| CSS
+  APPJS -->|GET pulse| PULSE
+  APPJS -->|POST interest| INTEREST
+  CSS -->|font import| GFONTS
+  VERCEL -->|api interest| VFN_INT
+  VERCEL -->|api health| VFN_HEALTH
+  VERCEL -->|other paths| PAGES
+  EXPRESS -->|serves client| PAGES
+  EXPRESS -->|GET pulse| PULSE
+  EXPRESS -->|POST interest| INTEREST
+  EXPRESS -->|GET health| HEALTH
+  INTEREST -->|append lead| LEADS
+  INTEREST -->|notify| SMTP
+  VFN_INT -->|notify| SMTP
+  SMTP -->|delivers to| NOTIFY
+  GHA -->|builds with| DOCKERFILE
+  GHA -->|push image| GHCR
+  GHCR -.->|docker run| EXPRESS
+  VERCELJSON -->|builds api and client| VERCEL
+  GITREPO -->|push triggers| GHA
+  DEVCMD -->|nodemon| EXPRESS
+  DEVCMD -->|starts| WATCH
+  DEVCMD -->|browser-sync reload| PAGES
+  WATCH -.->|auto commit and push| GITREPO
+
+  style VISITOR fill:#7c2d12,stroke:#fb923c,color:#ffedd5,stroke-width:2px
+  style GFONTS fill:#7c2d12,stroke:#fb923c,color:#ffedd5,stroke-width:2px
+  style PAGES fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style APPJS fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style CSS fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style VERCEL fill:#14532d,stroke:#4ade80,color:#dcfce7,stroke-width:2px
+  style EXPRESS fill:#14532d,stroke:#4ade80,color:#dcfce7,stroke-width:2px
+  style PULSE fill:#14532d,stroke:#4ade80,color:#dcfce7,stroke-width:2px
+  style INTEREST fill:#14532d,stroke:#4ade80,color:#dcfce7,stroke-width:2px
+  style HEALTH fill:#14532d,stroke:#4ade80,color:#dcfce7,stroke-width:2px
+  style VFN_INT fill:#14532d,stroke:#4ade80,color:#dcfce7,stroke-width:2px
+  style VFN_HEALTH fill:#14532d,stroke:#4ade80,color:#dcfce7,stroke-width:2px
+  style LEADS fill:#1e3a5f,stroke:#60a5fa,color:#e0f2fe,stroke-width:2px
+  style SMTP fill:#78350f,stroke:#fbbf24,color:#fef3c7,stroke-width:2px
+  style NOTIFY fill:#78350f,stroke:#fbbf24,color:#fef3c7,stroke-width:2px
+  style VERCELJSON fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style DOCKERFILE fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style GITREPO fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style GHA fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style GHCR fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style DEVCMD fill:#713f12,stroke:#facc15,color:#fef9c3,stroke-width:2px
+  style WATCH fill:#713f12,stroke:#facc15,color:#fef9c3,stroke-width:2px
+  style C_ORANGE fill:#7c2d12,stroke:#fb923c,color:#ffedd5,stroke-width:2px
+  style C_TEAL fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style C_GREEN fill:#14532d,stroke:#4ade80,color:#dcfce7,stroke-width:2px
+  style C_BLUE fill:#1e3a5f,stroke:#60a5fa,color:#e0f2fe,stroke-width:2px
+  style C_AMBER fill:#78350f,stroke:#fbbf24,color:#fef3c7,stroke-width:2px
+  style C_PURPLE fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style C_YELLOW fill:#713f12,stroke:#facc15,color:#fef9c3,stroke-width:2px
+
+  style VIS fill:#431407,stroke:#fb923c,color:#ffedd5
+  style CLIENT fill:#042f2e,stroke:#2dd4bf,color:#ccfbf1
+  style RUN fill:#052e16,stroke:#4ade80,color:#dcfce7
+  style DATA fill:#0c1a2e,stroke:#60a5fa,color:#e0f2fe
+  style DELIVER fill:#2e1065,stroke:#c084fc,color:#f3e8ff
+  style DEV fill:#422006,stroke:#facc15,color:#fef9c3
+  style LEGEND fill:#1f2937,stroke:#6b7280,color:#e5e7eb
+
+  linkStyle 0,1 stroke:#fb923c,stroke-width:2px
+  linkStyle 2,3,4,5,6 stroke:#2dd4bf,stroke-width:2px
+  linkStyle 7,8,9,10,11,12,13,14,15,16 stroke:#4ade80,stroke-width:2px
+  linkStyle 17 stroke:#fbbf24,stroke-width:2px
+  linkStyle 18,19,20,21,22 stroke:#c084fc,stroke-width:2px
+  linkStyle 23,24,25,26 stroke:#facc15,stroke-width:2px
